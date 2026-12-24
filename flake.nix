@@ -43,6 +43,7 @@
         ];
 
         buildInputs = [
+          pkgs.openssl
           pkgs.zstd
         ];
 
