@@ -1,0 +1,44 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "wx-cli-again": "wx-cli-again"
+      }
+    },
+    "wx-cli-again": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797862350,
+        "narHash": "sha256-M2L9bBcU+swFY2pIG8Zi4v35R58MzimMNAnh2KUtCAc=",
+        "owner": "jackwener",
+        "repo": "wx-cli-again",
+        "rev": "01f71f862fbf2f7a3ee4e6adf6fc7db02f1b8995",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jackwener",
+        "repo": "wx-cli-again",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

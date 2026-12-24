@@ -1,0 +1,65 @@
+name: Build & Cache wx-cli
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Check upstream daily at 03:00 UTC
+    - cron: "0 3 * * *"
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            system: x86_64-linux
+            artifact: wx-linux-x86_64
+          - os: macos-latest
+            system: aarch64-darwin
+            artifact: wx-macos-arm64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Enable Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Configure Cachix (optional)
+        if: ${{ secrets.CACHIX_AUTH_TOKEN != '' && vars.CACHIX_NAME != '' }}
+        uses: cachix/cachix-action@v15
+        with:
+          name: ${{ vars.CACHIX_NAME }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      - name: Build wx-cli
+        run: nix build .#wx-cli --print-build-logs
+
+      - name: Smoke test binary
+        run: ./result/bin/wx --version
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: result/bin/wx
+          if-no-files-found: error
+
+      - name: Publish binary on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp result/bin/wx "${{ matrix.artifact }}"
+          gh release upload "${GITHUB_REF_NAME}" "${{ matrix.artifact }}" --clobber || \
+            gh release create "${GITHUB_REF_NAME}" "${{ matrix.artifact }}" --generate-notes
