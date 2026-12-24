@@ -32,6 +32,11 @@
         version = "0-unstable-${wx-cli-again.shortRev or "dirty"}";
         src = wx-cli-again;
 
+        # Remove once https://github.com/jackwener/wx-cli-again/pull/29 is merged upstream
+        patches = [
+          ./patches/0001-linux-v2-image-key.patch
+        ];
+
         cargoLock = {
           lockFile = "${wx-cli-again}/Cargo.lock";
         };
