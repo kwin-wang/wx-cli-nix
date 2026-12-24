@@ -44,6 +44,7 @@
 
         buildInputs = [
           pkgs.openssl
+          pkgs.sqlcipher
           pkgs.zstd
         ];
 
