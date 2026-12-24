@@ -10,9 +10,49 @@ on:
     # Check upstream daily at 03:00 UTC
     - cron: "0 3 * * *"
 
+permissions:
+  contents: write
+
 jobs:
+  update:
+    name: Update wx-cli-again lock
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.commit.outputs.updated }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Update wx-cli-again input
+        run: nix flake update wx-cli-again
+
+      - name: Commit updated flake.lock
+        id: commit
+        run: |
+          if git diff --quiet flake.lock; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "No upstream changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add flake.lock
+            git commit -m "chore: update wx-cli-again"
+            git push
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build (${{ matrix.os }})
+    needs: [update]
+    if: >-
+      always() &&
+      (github.event_name != 'schedule' || needs.update.outputs.updated == 'true')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -28,6 +68,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.update.outputs.updated == 'true' && 'main' || github.sha }}
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
