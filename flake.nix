@@ -42,6 +42,10 @@
           pkgs.pkg-config
         ];
 
+        buildInputs = [
+          pkgs.zstd
+        ];
+
         # Upstream enables LTO + vendored OpenSSL/SQLCipher; disable slow full LTO
         # only if you want faster CI rebuilds:
         # CARGO_PROFILE_RELEASE_LTO = "false";
