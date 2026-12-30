@@ -25,11 +25,11 @@
     "wx-cli-again": {
       "flake": false,
       "locked": {
-        "lastModified": 1798529231,
-        "narHash": "sha256-BiYY6Qn8K2EMEOUJwOXgo+k6/Jkxv2JpS/DRr+BGBQ0=",
+        "lastModified": 1798616411,
+        "narHash": "sha256-U18XK4Pe0fgTgbXN6f5NXexniChcHxtvcyf6Al232MU=",
         "owner": "jackwener",
         "repo": "wx-cli-again",
-        "rev": "bed2d835f65161050e3ec47844692d1372ea1bd4",
+        "rev": "9edd2117959292aa7ac590c99e8bd3bf3229c6cb",
         "type": "github"
       },
       "original": {
